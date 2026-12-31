@@ -74,7 +74,7 @@ Each top-level package under `server/src/main/java/io/github/jkanie/schedkeel` i
 - Java 21 (CI also runs on Java 25), Gradle 9.8.2 with the Kotlin DSL and a version catalogue.
 - PostgreSQL 17, Redis 8, Apache Kafka 4.1, RabbitMQ 4.1, Apache Pulsar 4.2.5 (Docker images for local work and for tests).
 - Hibernate 7.4.13 with Envers, Flyway 12.4.0 migrations.
-- Angular 22.2 (stand-alone components, signals, no zone.js), TypeScript 6.0.
+- Angular 22.3 (stand-alone components, signals, no zone.js), TypeScript 6.0.
 - Tests: JUnit 5, AssertJ, Testcontainers 2.0.5, Spring Modulith test support, Vitest 5.1 for the dashboard.
 - Format checks: Spotless with palantir-java-format for Java, Prettier for the dashboard.
 
