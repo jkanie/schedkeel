@@ -1,5 +1,7 @@
 # schedkeel
 
+[![CI](https://github.com/jkanie/schedkeel/actions/workflows/ci.yml/badge.svg)](https://github.com/jkanie/schedkeel/actions/workflows/ci.yml)
+
 A distributed job scheduler on Spring Boot 4. You define jobs with a cron expression and a time zone. schedkeel queues a run when each job is due, then executes it on 1 of any number of server instances. It retries failures with back-off and keeps every run, plus every change to a job. An Angular dashboard and a terminal client sit on top of the same REST API.
 
 ![The jobs page of the dashboard](docs/images/dashboard-jobs.png)
@@ -214,6 +216,8 @@ Errors come back as problem details (`application/problem+json`), for example `{
 ./gradlew build                  # Java: format check, compile with warnings as errors, 98 tests
 cd dashboard && npm test         # dashboard: 29 tests
 ```
+
+Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Monday at 09:53 UTC. A break that comes from a new release of a tool, a package, the runner image then shows within a week, with no push needed.
 
 The server's integration tests start PostgreSQL 17, Redis 8, Kafka 4.1, RabbitMQ 4.1, Pulsar 4.2.5 in Docker through Testcontainers, once per test run. A test clock stands still until a test moves it, so schedule tests do not wait for real time. Among them:
 
