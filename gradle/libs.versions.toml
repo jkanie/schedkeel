@@ -1,14 +1,24 @@
 [versions]
-spring-boot = "4.1.2"
+spring-boot = "4.1.4"
 spring-modulith = "2.1.2"
 spring-shell = "4.0.3"
 asciidoctor = "4.0.5"
 spotless = "8.11.0"
+guava = "33.7.2-jre"
+lz4-java = "1.11.4"
+snappy-java = "1.1.10.9"
+opentelemetry = "1.67.0"
+opentelemetry-alpha = "1.67.0-alpha"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
 spring-shell-bom = { module = "org.springframework.shell:spring-shell-dependencies", version.ref = "spring-shell" }
+opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
+opentelemetry-bom-alpha = { module = "io.opentelemetry:opentelemetry-bom-alpha", version.ref = "opentelemetry-alpha" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+lz4-java = { module = "at.yawk.lz4:lz4-java", version.ref = "lz4-java" }
+snappy-java = { module = "org.xerial.snappy:snappy-java", version.ref = "snappy-java" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

@@ -30,23 +30,23 @@ Teams that run cron jobs on several servers today and want 1 place to see what r
 
 | Spring project | Where | What it does here |
 |---|---|---|
-| Spring Boot 4.1.2 | everywhere | Auto-configuration, Actuator health probes, Testcontainers service connections |
-| Spring Framework 7.0.10 | `scheduling`, `run`, `execution` | `CronExpression` for schedules, `JdbcClient` for the queue SQL, `RestClient` for HTTP jobs |
+| Spring Boot 4.1.4 | everywhere | Auto-configuration, Actuator health probes, Testcontainers service connections |
+| Spring Framework 7.0.12 | `scheduling`, `run`, `execution` | `CronExpression` for schedules, `JdbcClient` for the queue SQL, `RestClient` for HTTP jobs |
 | Spring Data JPA | `job` | Job definitions, with created-by and changed-by auditing |
 | Spring Data Envers | `job` | Every version of a job, with the user who made it |
 | Spring Data JDBC | `run` | Run history as a simple aggregate, with paging |
 | Spring Data Redis | `scheduling` | The leader lease (`SET NX` with an expiry, renewed by a Lua script) |
-| Spring Security 7.1.2 | `security` | Form sign-in for the dashboard, HTTP Basic for scripts, the VIEWER role, the ADMIN role, CSRF tokens for the browser |
-| Spring Session 4.1.1 | `security` | Dashboard sessions in Redis, so any instance can serve any user |
+| Spring Security 7.1.4 | `security` | Form sign-in for the dashboard, HTTP Basic for scripts, the VIEWER role, the ADMIN role, CSRF tokens for the browser |
+| Spring Session 4.1.2 | `security` | Dashboard sessions in Redis, so any instance can serve any user |
 | Spring Modulith 2.1.2 | all modules | Module boundaries checked by a test, module diagrams, the event publication log |
-| Spring Batch 6.0.6 | `housekeeping` | The `archiveRuns` job: a chunk step to CSV, then a delete step |
-| Spring for Apache Kafka 4.1.2 | `trigger`, `notify`, `execution` | Trigger topic listener, run-events publisher, Kafka jobs |
-| Spring AMQP 4.1.2 | `trigger`, `execution` | Trigger queue listener, RabbitMQ jobs with publisher confirms and returns |
+| Spring Batch 6.0.7 | `housekeeping` | The `archiveRuns` job: a chunk step to CSV, then a delete step |
+| Spring for Apache Kafka 4.1.4 | `trigger`, `notify`, `execution` | Trigger topic listener, run-events publisher, Kafka jobs |
+| Spring AMQP 4.1.4 | `trigger`, `execution` | Trigger queue listener, RabbitMQ jobs with publisher confirms and returns |
 | Spring for Apache Pulsar 2.0.8 | `execution` | Pulsar jobs through `PulsarTemplate`, keyed by the job name (Pulsar client 4.2.5) |
-| Spring HATEOAS 3.1.3 | `job`, `run`, `web` | HAL responses with links such as `pause`, `resume`, `trigger` |
-| Spring REST Docs 4.0.2 | tests | API documentation built from the integration tests |
+| Spring HATEOAS 3.1.4 | `job`, `run`, `web` | HAL responses with links such as `pause`, `resume`, `trigger` |
+| Spring REST Docs 4.0.3 | tests | API documentation built from the integration tests |
 | Spring Shell 4.0.3 | `cli` | The `schedkeel` terminal client |
-| Micrometer 1.17.2 | `execution` | `schedkeel.run.duration` timer and `schedkeel.runs.queued` gauge for Prometheus |
+| Micrometer 1.17.4 | `execution` | `schedkeel.run.duration` timer and `schedkeel.runs.queued` gauge for Prometheus |
 
 [ROADMAP.md](ROADMAP.md) plans 26 more steps, each bringing in another Spring project, from Spring Integration to Spring Initializr.
 
@@ -75,7 +75,7 @@ Each top-level package under `server/src/main/java/io/github/jkanie/schedkeel` i
 
 - Java 21 (CI also runs on Java 25), Gradle 9.8.2 with the Kotlin DSL and a version catalogue.
 - PostgreSQL 17, Redis 8, Apache Kafka 4.1, RabbitMQ 4.1, Apache Pulsar 4.2.5 (Docker images for local work and for tests).
-- Hibernate 7.4.13 with Envers, Flyway 12.4.0 migrations.
+- Hibernate 7.4.18 with Envers, Flyway 12.4.0 migrations.
 - Angular 22.3 (stand-alone components, signals, no zone.js), TypeScript 6.0.
 - Tests: JUnit 5, AssertJ, Testcontainers 2.0.5, Spring Modulith test support, Vitest 5.1 for the dashboard.
 - Format checks: Spotless with palantir-java-format for Java, Prettier for the dashboard.
@@ -213,7 +213,7 @@ Errors come back as problem details (`application/problem+json`), for example `{
 ## Tests
 
 ```sh
-./gradlew build                  # Java: format check, compile with warnings as errors, 98 tests
+./gradlew build                  # Java: format check, compile with warnings as errors, 121 tests
 cd dashboard && npm test         # dashboard: 29 tests
 ```
 

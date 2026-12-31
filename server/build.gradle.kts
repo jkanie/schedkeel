@@ -13,6 +13,16 @@ dependencies {
     testImplementation(platform(libs.spring.boot.bom))
     testImplementation(platform(libs.spring.modulith.bom))
     asciidoctorExt(platform(libs.spring.boot.bom))
+    // Spring Boot 4.1.4 still brings 4 libraries with advisories, each moved here to its first fixed release:
+    // OpenTelemetry 1.62.0 through Pulsar (GHSA-ccrj-gw8r-854m), Guava 33.7.1 through Pulsar (GHSA-xxph-c9ww-hj94),
+    // lz4-java 1.11.2 and snappy-java 1.1.10.7 through Kafka (GHSA-mcr4-qmvw-px4g, GHSA-gwq9-9ffj-mvrv).
+    implementation(platform(libs.opentelemetry.bom))
+    implementation(platform(libs.opentelemetry.bom.alpha))
+    constraints {
+        implementation(libs.guava)
+        implementation(libs.lz4.java)
+        implementation(libs.snappy.java)
+    }
 
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")

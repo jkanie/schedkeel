@@ -42,7 +42,7 @@ public class TestInfrastructure {
     @Bean
     @ServiceConnection
     PulsarContainer pulsar() {
-        // The broker release matches the Pulsar client that Spring Boot 4.1.2 manages (4.2.5).
+        // The broker release matches the Pulsar client that Spring Boot 4.1.4 manages (4.2.5).
         return new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:4.2.5"));
     }
 
