@@ -94,6 +94,10 @@ class JobService {
     }
 
     static void check(JobRequest request) {
+        // PostgreSQL text cannot hold a NUL character (U+0000): saving it failed with 500.
+        noNul("description", request.description());
+        noNul("target", request.target());
+        noNul("payload", request.payload());
         if (!CronExpression.isValidExpression(request.cron().trim())) {
             throw new InvalidJobException(
                     HttpStatus.BAD_REQUEST,
@@ -123,6 +127,12 @@ class JobService {
             } catch (IllegalArgumentException e) {
                 throw new InvalidJobException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
+        }
+    }
+
+    private static void noNul(String field, String value) {
+        if (value != null && value.indexOf('\0') >= 0) {
+            throw new InvalidJobException(HttpStatus.BAD_REQUEST, field + " must not hold a NUL character (U+0000).");
         }
     }
 }

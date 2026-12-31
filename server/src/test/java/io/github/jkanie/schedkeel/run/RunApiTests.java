@@ -70,7 +70,10 @@ class RunApiTests {
                                 parameterWithName("status").optional().description("Only runs with this status"),
                                 parameterWithName("page").optional().description("Page number, from 0"),
                                 parameterWithName("size").optional().description("Page size. Default 20"),
-                                parameterWithName("sort").optional().description("Default id,desc"))));
+                                parameterWithName("sort")
+                                        .optional()
+                                        .description("Default id,desc. By id, jobId, jobName, status, triggerSource, "
+                                                + "attempt, scheduledFor, notBefore, startedAt, finishedAt"))));
 
         mvc.perform(get("/api/runs")
                         .param("status", "QUEUED")

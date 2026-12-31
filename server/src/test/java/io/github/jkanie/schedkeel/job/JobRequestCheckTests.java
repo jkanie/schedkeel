@@ -79,6 +79,37 @@ class JobRequestCheckTests {
     }
 
     @Test
+    void refusesANulCharacterInTheTextFields() {
+        JobRequest[] requests = {
+            new JobRequest(
+                    "nightly", "a\0b", "0 0 2 * * *", null, JobType.LOG, "x", null, null, null, null, null, null),
+            new JobRequest(
+                    "nightly",
+                    null,
+                    "0 0 2 * * *",
+                    null,
+                    JobType.HTTP,
+                    "https://\0",
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null),
+            new JobRequest(
+                    "nightly", null, "0 0 2 * * *", null, JobType.LOG, "x", "{\0}", null, null, null, null, null),
+        };
+        String[] fields = {"description", "target", "payload"};
+        for (int i = 0; i < requests.length; i++) {
+            JobRequest request = requests[i];
+            assertThatThrownBy(() -> JobService.check(request))
+                    .as(fields[i])
+                    .isInstanceOf(InvalidJobException.class)
+                    .hasMessageContaining("detail='" + fields[i] + " must not hold a NUL character (U+0000).'");
+        }
+    }
+
+    @Test
     void splitsAnAmqpTargetAtTheFirstSlash() {
         assertThat(AmqpTarget.parse("billing/invoice/due")).isEqualTo(new AmqpTarget("billing", "invoice/due"));
         assertThat(AmqpTarget.parse("/orders").describe()).isEqualTo("the default exchange, routing key 'orders'");

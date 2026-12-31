@@ -8,6 +8,7 @@ import io.github.jkanie.schedkeel.job.JobDefinition;
 import io.github.jkanie.schedkeel.job.JobNotFoundException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -41,12 +42,46 @@ class RunController {
             @RequestParam(required = false) String job,
             @RequestParam(required = false) RunStatus status,
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        check(job, pageable);
         return pages.toModel(runs.page(job, status, pageable), RunController::toModel);
     }
 
     @GetMapping("/api/runs/{id}")
     EntityModel<RunResource> get(@PathVariable long id) {
         return toModel(runs.get(id));
+    }
+
+    /** The properties a runs list can be sorted by. */
+    static final List<String> SORTABLE = List.of(
+            "id",
+            "jobId",
+            "jobName",
+            "status",
+            "triggerSource",
+            "attempt",
+            "scheduledFor",
+            "notBefore",
+            "startedAt",
+            "finishedAt");
+
+    /**
+     * Refuses what used to reach the database and fail there with 500: a NUL
+     * character (U+0000), which PostgreSQL text cannot hold, a sort by a column
+     * that does not exist, the last int page, whose next page number overflows.
+     */
+    static void check(String job, Pageable pageable) {
+        if (job != null && job.indexOf('\0') >= 0) {
+            throw new InvalidRunQueryException("job must not hold a NUL character (U+0000).");
+        }
+        for (Sort.Order order : pageable.getSort()) {
+            if (!SORTABLE.contains(order.getProperty())) {
+                throw new InvalidRunQueryException("Runs can be sorted by " + String.join(", ", SORTABLE)
+                        + ", each with asc or desc, not '" + order.getProperty().replace('\0', '?') + "'.");
+            }
+        }
+        if (pageable.isPaged() && pageable.getPageNumber() == Integer.MAX_VALUE) {
+            throw new InvalidRunQueryException("page must be less than " + Integer.MAX_VALUE + ".");
+        }
     }
 
     /** Queues a run of the job now, outside its schedule. */

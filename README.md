@@ -196,7 +196,7 @@ curl -u admin:choose-one -H 'Content-Type: application/json' http://localhost:80
   "type": "HTTP", "target": "https://reports.example.org/build", "maxRetries": 2 }'
 ```
 
-Errors come back as problem details (`application/problem+json`), for example `{"status": 400, "detail": "'0 2 * * *' is not a valid cron expression. Use 6 fields: ..."}`.
+Errors come back as problem details (`application/problem+json`), for example `{"status": 400, "detail": "'0 2 * * *' is not a valid cron expression. Use 6 fields: ..."}`. PostgreSQL text cannot hold a NUL character (U+0000), so a NUL in a job's description, target or payload, or in the `job` filter of `GET /api/runs`, gets 400 too.
 
 ### Kafka, RabbitMQ, Pulsar
 
@@ -213,7 +213,7 @@ Errors come back as problem details (`application/problem+json`), for example `{
 ## Tests
 
 ```sh
-./gradlew build                  # Java: format check, compile with warnings as errors, 121 tests
+./gradlew build                  # Java: format check, compile with warnings as errors, 124 tests
 cd dashboard && npm test         # dashboard: 29 tests
 ```
 
