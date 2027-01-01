@@ -587,6 +587,23 @@ class JobCommandsTests {
     }
 
     @Test
+    void escapesTerminalControlsInARunsOutput() {
+        // The output is the body that the target sent back: ESC [ 2 J clears the screen, a carriage return lets
+        // the rest overwrite the line, U+202E shows the rest of the line right to left.
+        String body = "ok\\u001b[2J\\rFAKE\\u202ednuof\\nline 2\\tend";
+        for (int i = 0; i < 2; i++) {
+            server.expect(requestTo("http://sk.test/api/runs/9")).andRespond(withSuccess("""
+                            {"id": 9, "jobName": "ping", "status": "SUCCEEDED", "output": "%s"}
+                            """.formatted(body), HAL));
+        }
+        assertThat(commands.run(9, false))
+                .endsWith("output\nok\\u001B[2J\\u000DFAKE\\u202Ednuof\nline 2\tend")
+                .doesNotContain("\u001b", "\r", "\u202e");
+        // --output-only is for pipes, so it keeps the output as stored.
+        assertThat(commands.run(9, true)).isEqualTo("ok\u001b[2J\rFAKE\u202ednuof\nline 2\tend");
+    }
+
+    @Test
     void showsAQueuedRunWithDashes() {
         server.expect(requestTo("http://sk.test/api/runs/8")).andRespond(withSuccess("""
                         {"id": 8, "jobName": "ping", "status": "QUEUED", "trigger": "MANUAL", "attempt": 1,

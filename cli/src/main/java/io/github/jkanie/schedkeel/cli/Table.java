@@ -27,7 +27,9 @@ final class Table {
             return empty;
         }
         List<List<String>> shown = rows.stream()
-                .map(row -> row.stream().map(c -> c == null ? "-" : c).toList())
+                .map(row -> row.stream()
+                        .map(c -> c == null ? "-" : TerminalText.shown(c))
+                        .toList())
                 .toList();
         int[] widths = new int[headers.size()];
         for (int i = 0; i < widths.length; i++) {

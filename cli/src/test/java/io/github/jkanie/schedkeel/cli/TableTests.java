@@ -59,6 +59,13 @@ class TableTests {
     }
 
     @Test
+    void escapesTerminalControlsInTheTableButNotInTheCsv() {
+        Table table = new Table("NAME", "TARGET").row("log-job", "a\u001b[31mb\u202ec");
+        assertThat(table.render("none")).isEqualTo("NAME     TARGET\nlog-job  a\\u001B[31mb\\u202Ec");
+        assertThat(table.csv()).isEqualTo("NAME,TARGET\nlog-job,a\u001b[31mb\u202ec");
+    }
+
+    @Test
     void writesOnlyTheCsvHeaderWhenThereAreNoRows() {
         assertThat(new Table("ID", "JOB").csv()).isEqualTo("ID,JOB");
     }

@@ -459,7 +459,7 @@ class JobCommands {
                 "timeoutSeconds",
                 "updatedAt",
                 "updatedBy")) {
-            out.append(String.format("%-20s %s%n", field, text(job, field)));
+            out.append(String.format("%-20s %s%n", field, TerminalText.shown(text(job, field))));
         }
         return out.toString().stripTrailing();
     }
@@ -478,9 +478,9 @@ class JobCommands {
                 "startedAt",
                 "finishedAt",
                 "owner")) {
-            out.append(String.format("%-20s %s%n", field, text(run, field)));
+            out.append(String.format("%-20s %s%n", field, TerminalText.shown(text(run, field))));
         }
-        String output = text(run, "output");
+        String output = TerminalText.shown(text(run, "output"));
         if (output.contains("\n")) {
             out.append("output\n").append(output.stripTrailing());
         } else {
