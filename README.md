@@ -125,7 +125,7 @@ Then open http://localhost:4200.
 | `SCHEDKEEL_RABBITMQ_USER`, `SCHEDKEEL_RABBITMQ_PASSWORD` | `guest`, `guest` | The default user of the `rabbitmq` Docker image in `compose.yaml`, for local work only |
 | `SCHEDKEEL_PULSAR_URL` | `pulsar://localhost:6650` | Pulsar broker for `PULSAR` jobs. The server starts without a broker, and only a `PULSAR` run needs one. |
 
-Other settings live under `schedkeel.*` in `server/src/main/resources/application.yml`. For example, `schedkeel.execution.http.allowed-hosts` limits which hosts HTTP jobs may call, and `schedkeel.archive.retention-days` (default 30) sets how long finished runs stay in the database.
+Other settings live under `schedkeel.*` in `server/src/main/resources/application.yml`. For example, `schedkeel.execution.http.allowed-hosts` limits which hosts HTTP jobs may call, and `schedkeel.archive.retention-days` (default 30) sets how long finished runs stay in the database. A run keeps the first 4,000 characters of its output (`schedkeel.execution.max-output`). An HTTP job reads only that much of the response body, at 4 bytes a character, so a URL that sends a large or endless body does not fill the memory.
 
 ## Use
 
@@ -213,7 +213,7 @@ Errors come back as problem details (`application/problem+json`), for example `{
 ## Tests
 
 ```sh
-./gradlew build                  # Java: format check, compile with warnings as errors, 124 tests
+./gradlew build                  # Java: format check, compile with warnings as errors, 130 tests
 cd dashboard && npm test         # dashboard: 29 tests
 ```
 
