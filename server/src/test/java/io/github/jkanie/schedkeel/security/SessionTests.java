@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -55,6 +56,20 @@ class SessionTests {
                 .andExpect(cookie().exists("XSRF-TOKEN"))
                 .andExpect(cookie().httpOnly("XSRF-TOKEN", false))
                 .andExpect(cookie().doesNotExist("SESSION"));
+    }
+
+    @Test
+    void everyResponseCarriesTheContentSecurityPolicy() throws Exception {
+        for (String path : new String[] {"/api/me", "/jobs", "/no-such-file.js"}) {
+            mvc.perform(get(path))
+                    .andExpect(
+                            header().string("Content-Security-Policy", SecurityConfiguration.CONTENT_SECURITY_POLICY));
+        }
+        assertThat(SecurityConfiguration.CONTENT_SECURITY_POLICY)
+                .contains("script-src 'self';")
+                .contains("frame-ancestors 'none'")
+                .contains("object-src 'none'")
+                .doesNotContain("unsafe-eval");
     }
 
     @Test

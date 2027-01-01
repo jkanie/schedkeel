@@ -36,7 +36,7 @@ Teams that run cron jobs on several servers today and want 1 place to see what r
 | Spring Data Envers | `job` | Every version of a job, with the user who made it |
 | Spring Data JDBC | `run` | Run history as a simple aggregate, with paging |
 | Spring Data Redis | `scheduling` | The leader lease (`SET NX` with an expiry, renewed by a Lua script) |
-| Spring Security 7.1.4 | `security` | Form sign-in for the dashboard, HTTP Basic for scripts, the VIEWER role, the ADMIN role, CSRF tokens for the browser |
+| Spring Security 7.1.4 | `security` | Form sign-in for the dashboard, HTTP Basic for scripts, the VIEWER role, the ADMIN role, CSRF tokens for the browser, a Content-Security-Policy header |
 | Spring Session 4.1.2 | `security` | Dashboard sessions in Redis, so any instance can serve any user |
 | Spring Modulith 2.1.2 | all modules | Module boundaries checked by a test, module diagrams, the event publication log |
 | Spring Batch 6.0.7 | `housekeeping` | The `archiveRuns` job: a chunk step to CSV, then a delete step |
@@ -213,7 +213,7 @@ Errors come back as problem details (`application/problem+json`), for example `{
 ## Tests
 
 ```sh
-./gradlew build                  # Java: format check, compile with warnings as errors, 130 tests
+./gradlew build                  # Java: format check, compile with warnings as errors, 131 tests
 cd dashboard && npm test         # dashboard: 29 tests
 ```
 
@@ -227,6 +227,7 @@ The server's integration tests start PostgreSQL 17, Redis 8, Kafka 4.1, RabbitMQ
 - A failed HTTP call is retried after its back-off. The wait doubles each time, and retries stop after the last one.
 - A job's history shows each change with the user who made it.
 - The dashboard's sign-in flow runs as a browser does it: XSRF-TOKEN cookie, X-XSRF-TOKEN header, SESSION cookie in Redis. A POST without the header gets 403.
+- Every response carries a Content-Security-Policy header: scripts and every other resource load only from the server, and no site can frame the dashboard. Styles keep `'unsafe-inline'`, because Angular adds `<style>` elements for its component styles while the page runs. The production build of the dashboard has no inline script for the policy to refuse, because it does not inline its critical CSS (`inlineCritical: false` in `dashboard/angular.json`).
 - The `archiveRuns` batch job writes old runs to CSV, deletes them, leaves recent runs.
 - A message on the trigger topic queues a run. Every finished run reaches the run-events topic.
 - A RabbitMQ job's message reaches the bound queue with its payload and headers. A message that reaches no queue fails the run with the broker's `312 NO_ROUTE`, and an exchange that does not exist fails it too. A job name on the RabbitMQ trigger queue queues a run.

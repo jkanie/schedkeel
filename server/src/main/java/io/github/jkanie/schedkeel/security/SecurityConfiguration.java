@@ -24,6 +24,15 @@ class SecurityConfiguration {
     static final String ADMIN = "ADMIN";
     static final String VIEWER = "VIEWER";
 
+    /**
+     * Scripts and every other resource load only from this server, so a script that got into the dashboard, or 1
+     * from another site, does not run. Angular adds {@code <style>} elements for its component styles at run time,
+     * so styles keep {@code 'unsafe-inline'}. No site can frame the dashboard, this 1 included.
+     */
+    static final String CONTENT_SECURITY_POLICY = "default-src 'self'; base-uri 'self'; connect-src 'self'; "
+            + "font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; "
+            + "object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health", "/actuator/health/**")
@@ -54,7 +63,9 @@ class SecurityConfiguration {
                 // Requests that carry their own credentials (the CLI, scripts) are not
                 // open to cross-site forgery, so they skip the check.
                 .csrf(csrf -> csrf.spa().ignoringRequestMatchers(request -> request.getHeader("Authorization") != null))
-                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class);
+                .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
+                .headers(
+                        headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY)));
         return http.build();
     }
 
