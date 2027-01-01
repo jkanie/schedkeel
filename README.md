@@ -170,7 +170,7 @@ HTTP   3     1
 ALL    5     2
 ```
 
-`schedkeel jobs --csv`, `schedkeel runs --csv`, `schedkeel history NAME --csv` print the same rows as CSV, such as to open them in a spreadsheet: a comma between cells, and a cell that holds a comma, a quote, a line break goes in quotes, as RFC 4180 has it. A missing value, such as the finish time of a run that is still going, is an empty cell. The filters of each command still apply. When no row is left, only the header line is printed, such that a script still sees the columns.
+`schedkeel jobs --csv`, `schedkeel runs --csv`, `schedkeel history NAME --csv` print the same rows as CSV, such as to open them in a spreadsheet: a comma between cells, and a cell that holds a comma, a quote, a line break goes in quotes, as RFC 4180 has it. A cell that starts with `=`, `+`, `-`, `@`, a tab, a line break or the full-width form of 1 of them gets a `'` in front, as OWASP's [CSV injection](https://community.owasp.org/attacks/CSV_Injection) page advises, because the target of a LOG, Kafka or batch job is free text. A spreadsheet then shows such a target as text instead of running it as a formula. A missing value, such as the finish time of a run that is still going, is an empty cell. The filters of each command still apply. When no row is left, only the header line is printed, such that a script still sees the columns.
 
 `schedkeel runs --limit N` lists the N newest runs (20 when it is left out), N from 1 to 2000, the page sizes the server takes as asked. `--status failed` keeps 1 status, in any case: QUEUED, RUNNING, SUCCEEDED, FAILED, TIMED_OUT, SKIPPED. Any other value gets an error that lists them, before any call to the server.
 
@@ -213,7 +213,7 @@ Errors come back as problem details (`application/problem+json`), for example `{
 ## Tests
 
 ```sh
-./gradlew build                  # Java: format check, compile with warnings as errors, 131 tests
+./gradlew build                  # Java: format check, compile with warnings as errors, 132 tests
 cd dashboard && npm test         # dashboard: 29 tests
 ```
 

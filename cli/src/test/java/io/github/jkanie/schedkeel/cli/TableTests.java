@@ -35,7 +35,27 @@ class TableTests {
                 .isEqualTo("NAME,CRON,PAYLOAD\n"
                         + "ping,0 * * * * *,\n"
                         + "\"say \"\"hi\"\"\",0 0 2 * * *,\"a,b\nc\"\n"
-                        + "-,,x");
+                        + "'-,,x");
+    }
+
+    @Test
+    void putsAQuoteMarkBeforeACellThatASpreadsheetWouldReadAsAFormula() {
+        String out = new Table("NAME", "TARGET")
+                .row("log-job", "=HYPERLINK(\"https://example.org\",\"x\")")
+                .row("a", "+1")
+                .row("b", "@SUM(1)")
+                .row("c", "\uFF1D1+1")
+                .row("d", "\tx")
+                .row("e", "a=b")
+                .csv();
+        assertThat(out)
+                .isEqualTo("NAME,TARGET\n"
+                        + "log-job,\"'=HYPERLINK(\"\"https://example.org\"\",\"\"x\"\")\"\n"
+                        + "a,'+1\n"
+                        + "b,'@SUM(1)\n"
+                        + "c,'\uFF1D1+1\n"
+                        + "d,'\tx\n"
+                        + "e,a=b");
     }
 
     @Test

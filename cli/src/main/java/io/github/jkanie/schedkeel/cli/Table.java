@@ -46,8 +46,9 @@ final class Table {
 
     /**
      * The header and the rows as CSV, for a spreadsheet or a script: a comma between cells, and a cell that holds a
-     * comma, a quote, a line break in quotes, with each quote doubled, as RFC 4180 has it. A missing value is an
-     * empty cell. With no rows, only the header line is printed, such that a script still sees the columns.
+     * comma, a quote, a line break in quotes, with each quote doubled, as RFC 4180 has it. A cell that starts with a
+     * character in {@link #FORMULA_START} gets a {@code '} in front, so a spreadsheet shows it as text. A missing value
+     * is an empty cell. With no rows, only the header line is printed, such that a script still sees the columns.
      */
     String csv() {
         StringBuilder out = new StringBuilder();
@@ -58,9 +59,19 @@ final class Table {
         return out.substring(0, out.length() - 1);
     }
 
+    /**
+     * The 1st characters that make a spreadsheet read a cell as a formula, as OWASP's CSV injection page lists them,
+     * plus their full-width forms. A job's target and description are free text for some job types, so a target such
+     * as {@code =HYPERLINK(...)} would run as a formula in the spreadsheet of whoever opens the export.
+     */
+    private static final String FORMULA_START = "=+-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20";
+
     private static void csvLine(StringBuilder out, List<String> cells) {
         for (int i = 0; i < cells.size(); i++) {
             String cell = cells.get(i) == null ? "" : cells.get(i);
+            if (!cell.isEmpty() && FORMULA_START.indexOf(cell.charAt(0)) >= 0) {
+                cell = "'" + cell;
+            }
             if (cell.contains(",") || cell.contains("\"") || cell.contains("\n") || cell.contains("\r")) {
                 cell = '"' + cell.replace("\"", "\"\"") + '"';
             }
