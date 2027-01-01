@@ -11,11 +11,13 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -323,6 +325,36 @@ class JobCommandsTests {
         assertThat(Files.readString(file)).contains("\"name\": \"ping\"").contains("\"enabled\": true");
         assertThat(commands.importJob(file.toString(), " ", false))
                 .isEqualTo("Error: --name needs a name, such as: import ping.json --name ping-2");
+    }
+
+    @Test
+    void importReadsAFileWithAByteOrderMark(@TempDir Path dir) throws IOException {
+        // Windows PowerShell 5.1 writes "export ping > ping.json" as UTF-16LE with a byte order mark, and some
+        // editors save UTF-8 with 1.
+        String json = """
+                {"name": "ping", "cron": "0 * * * * *", "timeZone": "UTC", "type": "HTTP",
+                 "target": "https://example.org", "enabled": true}
+                """;
+        byte[] utf8 = json.getBytes(StandardCharsets.UTF_8);
+        byte[] utf16 = json.getBytes(StandardCharsets.UTF_16LE);
+        Path withUtf8Bom = dir.resolve("utf8.json");
+        Path withUtf16Bom = dir.resolve("utf16.json");
+        Files.write(withUtf8Bom, concat(new byte[] {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF}, utf8));
+        Files.write(withUtf16Bom, concat(new byte[] {(byte) 0xFF, (byte) 0xFE}, utf16));
+        for (int i = 0; i < 2; i++) {
+            server.expect(requestTo("http://sk.test/api/jobs"))
+                    .andExpect(method(HttpMethod.POST))
+                    .andExpect(content().json(json, JsonCompareMode.STRICT))
+                    .andRespond(withSuccess("{\"name\": \"ping\"}", HAL));
+        }
+        assertThat(commands.importJob(withUtf8Bom.toString(), null, false)).startsWith("Created.");
+        assertThat(commands.importJob(withUtf16Bom.toString(), null, false)).startsWith("Created.");
+    }
+
+    private static byte[] concat(byte[] a, byte[] b) {
+        byte[] out = Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, out, a.length, b.length);
+        return out;
     }
 
     @Test

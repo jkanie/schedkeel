@@ -270,7 +270,9 @@ class JobCommands {
         }
         JsonNode body;
         try {
-            body = JSON.readTree(Files.readString(Path.of(file)));
+            // From bytes, Jackson finds the encoding itself and skips a byte order mark: Windows PowerShell 5.1
+            // writes "export ping > ping.json" as UTF-16LE with 1, and a UTF-8 1 stopped readString's text.
+            body = JSON.readTree(Files.readAllBytes(Path.of(file)));
         } catch (IOException e) {
             return "Error: cannot read " + file + ": " + e.getMessage();
         } catch (JacksonException e) {
