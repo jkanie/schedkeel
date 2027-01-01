@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** A plain-text table with columns padded to their widest cell, or the same rows as CSV. */
+/** A plain-text table with columns padded to their widest cell in terminal columns, or the same rows as CSV. */
 final class Table {
 
     private final List<String> headers;
@@ -33,9 +33,9 @@ final class Table {
                 .toList();
         int[] widths = new int[headers.size()];
         for (int i = 0; i < widths.length; i++) {
-            widths[i] = headers.get(i).length();
+            widths[i] = DisplayWidth.of(headers.get(i));
             for (List<String> row : shown) {
-                widths[i] = Math.max(widths[i], row.get(i).length());
+                widths[i] = Math.max(widths[i], DisplayWidth.of(row.get(i)));
             }
         }
         StringBuilder out = new StringBuilder();
@@ -85,7 +85,7 @@ final class Table {
     private static void line(StringBuilder out, List<String> cells, int[] widths) {
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < cells.size(); i++) {
-            line.append(String.format("%-" + widths[i] + "s", cells.get(i)));
+            line.append(DisplayWidth.pad(cells.get(i), widths[i]));
             if (i < cells.size() - 1) {
                 line.append("  ");
             }

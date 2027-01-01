@@ -20,6 +20,24 @@ class TableTests {
     }
 
     @Test
+    void padsWideAndCombiningCharactersToTheColumnsTheyTake() {
+        // 夜間レポート is 6 characters in 12 columns, café with a combining accent 5 characters in 4, 🚀 2 UTF-16
+        // units in 2 columns. Each ON value starts in the same column.
+        String out = new Table("NAME", "ON")
+                .row("夜間レポート", true)
+                .row("cafe\u0301", false)
+                .row("🚀 deploy", true)
+                .row("a", null)
+                .render("none");
+        assertThat(out).isEqualTo("""
+                NAME          ON
+                夜間レポート  true
+                cafe\u0301          false
+                🚀 deploy     true
+                a             -""");
+    }
+
+    @Test
     void printsTheEmptyMessageWhenThereAreNoRows() {
         assertThat(new Table("A").render("nothing here")).isEqualTo("nothing here");
     }
