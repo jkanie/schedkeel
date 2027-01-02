@@ -48,8 +48,6 @@ Teams that run cron jobs on several servers today and want 1 place to see what r
 | Spring Shell 4.0.3 | `cli` | The `schedkeel` terminal client |
 | Micrometer 1.17.4 | `execution` | `schedkeel.run.duration` timer and `schedkeel.runs.queued` gauge for Prometheus |
 
-[ROADMAP.md](ROADMAP.md) plans 26 more steps, each bringing in another Spring project, from Spring Integration to Spring Initializr.
-
 ## How it fits together
 
 ```
