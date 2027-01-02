@@ -58,3 +58,47 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  readme:
+    name: README set-up and CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+      - name: Set-up steps, as the README gives them
+        run: |
+          python3 scripts/readme_check.py block "Set-up" 1 > "$RUNNER_TEMP/services.sh"
+          python3 scripts/readme_check.py block "Set-up" 2 > "$RUNNER_TEMP/server.sh"
+          # The last step starts the server and does not return: run it in the background.
+          grep -q '^java -jar server/' "$RUNNER_TEMP/server.sh"
+          sed -i "s|^\(java -jar server/.*\)\$|\1 > $RUNNER_TEMP/server.log 2>\&1 \&|" "$RUNNER_TEMP/server.sh"
+          cat "$RUNNER_TEMP/services.sh" "$RUNNER_TEMP/server.sh"
+          bash -e "$RUNNER_TEMP/services.sh"
+          bash -e "$RUNNER_TEMP/server.sh"
+          for i in $(seq 1 180); do
+            curl -s http://localhost:8080/actuator/health | grep -q '"status":"UP"' && break
+            sleep 1
+          done
+          curl -s http://localhost:8080/actuator/health
+          curl -s http://localhost:8080/actuator/health | grep -q '"status":"UP"'
+      - name: CLI, as the README gives it
+        run: |
+          grep -q 'Build it with `./gradlew :cli:bootJar`' README.md
+          ./gradlew :cli:bootJar
+          { echo 'shopt -s expand_aliases'
+            python3 scripts/readme_check.py block "CLI" 1
+            echo 'schedkeel jobs > "$RUNNER_TEMP/jobs.txt"'
+          } > "$RUNNER_TEMP/cli.sh"
+          cat "$RUNNER_TEMP/cli.sh"
+          bash -e "$RUNNER_TEMP/cli.sh"
+          python3 scripts/readme_check.py block "CLI" 2 > "$RUNNER_TEMP/want.txt"
+          diff "$RUNNER_TEMP/want.txt" "$RUNNER_TEMP/jobs.txt"
+          echo "schedkeel jobs prints the table the README shows"
+

@@ -217,6 +217,8 @@ Errors come back as problem details (`application/problem+json`), for example `{
 cd dashboard && npm test         # dashboard: 29 tests
 ```
 
+A CI job also follows this README: it runs the 1st 2 blocks of [Set-up](#set-up) as written (docker compose, then the server with the dashboard), waits for the health check to say UP, builds the CLI, runs the 1st block of [CLI](#cli), then fails unless `schedkeel jobs` prints the table shown under it. `scripts/readme_check.py` reads the blocks from this file, such that a README step that stops working fails CI.
+
 Besides pushes and pull requests, GitHub Actions runs the CI work-flow every Monday at 09:53 UTC. A break that comes from a new release of a tool, a package, the runner image then shows within a week, with no push needed.
 
 The server's integration tests start PostgreSQL 17, Redis 8, Kafka 4.1, RabbitMQ 4.1, Pulsar 4.2.5 in Docker through Testcontainers, once per test run. A test clock stands still until a test moves it, so schedule tests do not wait for real time. Among them:
